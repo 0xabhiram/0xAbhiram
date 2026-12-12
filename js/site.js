@@ -15,7 +15,7 @@
   (function moods() {
     var hero = document.querySelector('.hero');
     var label = document.getElementById('mood');
-    var video = document.querySelector('.hero-live');
+    var stage = document.querySelector('.hero-play');
     if (!hero || !label) return;
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function hourNow() {
@@ -35,16 +35,16 @@
     }
     function paint(next, animate) {
       label.textContent = next.label;
-      if (!animate || reduce || !video) {
+      if (!animate || reduce || !stage) {
         hero.dataset.mood = next.id;
         return;
       }
-      video.classList.add('is-leave');
+      stage.classList.add('is-leave');
       setTimeout(function () {
         hero.dataset.mood = next.id;
-        video.classList.remove('is-leave');
-        video.classList.add('is-arrive');
-        setTimeout(function () { video.classList.remove('is-arrive'); }, 900);
+        stage.classList.remove('is-leave');
+        stage.classList.add('is-arrive');
+        setTimeout(function () { stage.classList.remove('is-arrive'); }, 900);
       }, 780);
     }
     var active = '';
@@ -57,6 +57,49 @@
     }
     sync();
     setInterval(sync, 20000);
+  })();
+
+  (function seam() {
+    var stage = document.querySelector('.hero-play');
+    var lead = stage && stage.querySelector('.hero-live');
+    if (!lead || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    lead.removeAttribute('loop');
+    var spare = lead.cloneNode(true);
+    spare.pause();
+    spare.style.opacity = '0';
+    stage.appendChild(spare);
+    var fade = 0.5;
+    var active = lead;
+    var idle = spare;
+    var fading = false;
+    function tick() {
+      requestAnimationFrame(tick);
+      if (fading || document.hidden || !active.duration || !isFinite(active.duration)) return;
+      if (active.currentTime < active.duration - fade) return;
+      fading = true;
+      try { idle.currentTime = 0; } catch (e) {}
+      idle.play();
+      var t0 = performance.now();
+      var dur = fade * 1000;
+      function blend(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        idle.style.opacity = String(p);
+        active.style.opacity = String(1 - p);
+        if (p < 1) {
+          requestAnimationFrame(blend);
+          return;
+        }
+        active.pause();
+        active.style.opacity = '0';
+        idle.style.opacity = '1';
+        var done = active;
+        active = idle;
+        idle = done;
+        fading = false;
+      }
+      requestAnimationFrame(blend);
+    }
+    requestAnimationFrame(tick);
   })();
 
   (function music() {

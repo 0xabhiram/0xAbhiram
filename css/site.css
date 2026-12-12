@@ -434,21 +434,26 @@ section:not(.hero) {
   height: 100%;
   pointer-events: none;
 }
-.hero-live {
+.hero-play {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+  transition: transform .8s var(--ease), opacity .8s var(--ease), filter .8s var(--ease);
+}
+.hero-live {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center center;
   pointer-events: none;
-  transition: transform .8s var(--ease), opacity .8s var(--ease), filter .8s var(--ease);
 }
-.hero[data-mood="night"] .hero-live { filter: brightness(.4) saturate(.7); }
-.hero[data-mood="early"] .hero-live { filter: brightness(.82) saturate(.9); }
-.hero-live.is-leave { transform: translateX(-42%); opacity: 0; }
-.hero-live.is-arrive { animation: hero-in .85s var(--ease); }
+.hero[data-mood="night"] .hero-play { filter: brightness(.4) saturate(.7); }
+.hero[data-mood="early"] .hero-play { filter: brightness(.82) saturate(.9); }
+.hero-play.is-leave { transform: translateX(-42%); opacity: 0; }
+.hero-play.is-arrive { animation: hero-in .85s var(--ease); }
 @keyframes hero-in {
   from { transform: translateX(40%); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -488,7 +493,7 @@ body { background: #071018; }
   background-color: #071018;
   background-image:
     linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.04) 46%, rgba(0,0,0,.28) 100%),
-    url('../hero-poster.jpg?v=110');
+    url('../hero-poster.jpg?v=111');
   background-repeat: no-repeat;
   background-position: center, center center;
   background-size: 100% 100%, cover;

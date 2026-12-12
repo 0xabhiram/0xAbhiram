@@ -126,8 +126,7 @@
   });
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var live = document.querySelector('.hero-live');
-    if (live) live.pause();
+    document.querySelectorAll('.hero-live').forEach(function (live) { live.pause(); });
     return;
   }
 
