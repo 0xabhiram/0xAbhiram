@@ -12,6 +12,73 @@
   tick();
   setInterval(tick, 1000);
 
+  (function moods() {
+    var hero = document.querySelector('.hero');
+    var label = document.getElementById('mood');
+    var video = document.querySelector('.hero-live');
+    if (!hero || !label) return;
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function hourNow() {
+      var s = new Date().toLocaleString('en-GB', {
+        timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23'
+      });
+      var n = parseInt(s, 10);
+      return isNaN(n) ? 15 : n;
+    }
+    function current() {
+      var h = hourNow();
+      if (h >= 22 || h < 7) return { id: 'night', label: 'Night · quiet' };
+      if (h < 10) return { id: 'early', label: 'Early morning · on the laptop' };
+      if (h < 13) return { id: 'morning', label: 'Morning · exploring' };
+      if (h < 17) return { id: 'afternoon', label: 'Afternoon · findings' };
+      return { id: 'evening', label: 'Evening · on the laptop' };
+    }
+    function paint(next, animate) {
+      label.textContent = next.label;
+      if (!animate || reduce || !video) {
+        hero.dataset.mood = next.id;
+        return;
+      }
+      video.classList.add('is-leave');
+      setTimeout(function () {
+        hero.dataset.mood = next.id;
+        video.classList.remove('is-leave');
+        video.classList.add('is-arrive');
+        setTimeout(function () { video.classList.remove('is-arrive'); }, 900);
+      }, 780);
+    }
+    var active = '';
+    function sync() {
+      var next = current();
+      if (next.id === active) return;
+      var first = active === '';
+      active = next.id;
+      paint(next, !first);
+    }
+    sync();
+    setInterval(sync, 20000);
+  })();
+
+  (function music() {
+    var btn = document.getElementById('music');
+    var audio = document.getElementById('track');
+    if (!btn || !audio) return;
+    function setOn(on) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
+    }
+    btn.addEventListener('click', function () {
+      if (!audio.paused) {
+        audio.pause();
+        setOn(false);
+        return;
+      }
+      var play = audio.play();
+      if (!play || !play.then) return;
+      play.then(function () { setOn(true); }).catch(function () { setOn(false); });
+    });
+  })();
+
   var bar = document.getElementById('bar');
   function onScroll() {
     var max = document.documentElement.scrollHeight - innerHeight;
@@ -451,4 +518,5 @@
     }
     frame();
   })();
+
 })();

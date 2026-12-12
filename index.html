@@ -126,7 +126,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/site.css?v=84">
+<link rel="stylesheet" href="./css/site.css?v=110">
 <noscript>
   <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
 </noscript>
@@ -150,14 +150,22 @@
       <a href="#channel">Contact</a>
     </nav>
     <span class="clock"><span id="clock">--:--:--</span><em>IST</em></span>
-    <a class="cta nav-cta" href="#channel">Open channel</a>
+    <div class="nav-end">
+      <button type="button" class="music" id="music" aria-pressed="false" aria-label="Play music">Music</button>
+      <a class="cta nav-cta" href="#channel">Open channel</a>
+    </div>
   </header>
 
   <main id="main">
     <section class="hero" id="top">
+      <video class="hero-live" autoplay muted loop playsinline poster="./hero-poster.jpg?v=110" aria-hidden="true">
+        <source src="./hero-live.mp4?v=110" type="video/mp4">
+      </video>
+      <audio id="track" loop preload="none" src="./audio/danza-kuduro.mp3"></audio>
       <canvas id="heroDrops" aria-hidden="true"></canvas>
       <div class="hero-copy">
         <p class="chip"><span class="pip"></span>Hello, I'm Abhiram</p>
+        <p class="mood" id="mood">Afternoon · findings</p>
         <h1>I test what the product <span class="acc">trusts.</span></h1>
         <p class="lede">VAPT, threat modeling, multi-cloud, AI risk, and security automation.</p>
         <div class="actions">
@@ -174,11 +182,11 @@
         <p class="lede">Where does this product place trust that an adversary can spend?</p>
       </div>
       <div class="work">
-        <article class="card"><div class="shape"><img src="./img/vapt.jpg?v=83" alt=""></div><div class="idx">01 / VAPT</div><h3>Adversarial tests</h3><p>Web, API, mobile, cloud. Chain the small stuff until it is a path, not a ticket.</p></article>
-        <article class="card"><div class="shape"><img src="./img/model.jpg?v=83" alt=""></div><div class="idx">02 / MODEL</div><h3>Threat modeling</h3><p>Draw the trust boundaries. Cross them. Write it so the path gets killed.</p></article>
-        <article class="card"><div class="shape"><img src="./img/cloud.jpg?v=83" alt=""></div><div class="idx">03 / CLOUD</div><h3>Multi-cloud</h3><p>AWS and Azure: IAM, exposed storage, security groups, one role with too much blast radius.</p></article>
-        <article class="card"><div class="shape"><img src="./img/ai.jpg?v=83" alt=""></div><div class="idx">04 / AI</div><h3>AI risk</h3><p>Prompt injection, agent/tool abuse, CTEM-style attack paths when a model is treated as trusted.</p></article>
-        <article class="card"><div class="shape"><img src="./img/auto.jpg?v=83" alt=""></div><div class="idx">05 / AUTO</div><h3>Security automation</h3><p>Custom tooling for pentest workflows, leaver/offboarding, SIEM triage, and repeatable checks.</p></article>
+        <article class="card"><div class="shape"><img src="./img/vapt.jpg?v=83" alt=""><svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M4 58 L96 58"/><circle class="nib" r="1.7" cx="4" cy="58"/></svg></div><div class="idx">01 / VAPT</div><h3>Adversarial tests</h3><p>Web, API, mobile, cloud. Chain the small stuff until it is a path, not a ticket.</p></article>
+        <article class="card"><div class="shape"><img src="./img/model.jpg?v=83" alt=""><svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 52 L58 49"/><circle class="nib" r="1.7" cx="0" cy="52"/></svg></div><div class="idx">02 / MODEL</div><h3>Threat modeling</h3><p>Draw the trust boundaries. Cross them. Write it so the path gets killed.</p></article>
+        <article class="card"><div class="shape"><img src="./img/cloud.jpg?v=83" alt=""><svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M34 66 C48 50 70 42 96 56"/><circle class="nib" r="1.7" cx="34" cy="66"/></svg></div><div class="idx">03 / CLOUD</div><h3>Multi-cloud</h3><p>AWS and Azure: IAM, exposed storage, security groups, one role with too much blast radius.</p></article>
+        <article class="card"><div class="shape"><img src="./img/ai.jpg?v=83" alt=""><svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M6 40 L62 43"/><circle class="nib" r="1.7" cx="6" cy="40"/></svg></div><div class="idx">04 / AI</div><h3>AI risk</h3><p>Prompt injection, agent/tool abuse, CTEM-style attack paths when a model is treated as trusted.</p></article>
+        <article class="card"><div class="shape"><img src="./img/auto.jpg?v=83" alt=""><svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M24 32 L24 68"/><path d="M50 30 L50 70"/><path d="M76 32 L76 68"/><circle class="nib" r="1.7" cx="24" cy="32"/><circle class="nib" r="1.7" cx="50" cy="30"/><circle class="nib" r="1.7" cx="76" cy="32"/></svg></div><div class="idx">05 / AUTO</div><h3>Security automation</h3><p>Custom tooling for pentest workflows, leaver/offboarding, SIEM triage, and repeatable checks.</p></article>
       </div>
     </section>
 
@@ -334,7 +342,7 @@
     <span>Product security. Trust, then resistance.</span>
   </footer>
 </div>
-<script src="./js/site.js?v=78"></script>
-<script src="./js/motion.js?v=88"></script>
+<script src="./js/site.js?v=110"></script>
+<script src="./js/motion.js?v=100"></script>
 </body>
 </html>
