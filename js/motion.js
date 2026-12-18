@@ -130,64 +130,69 @@
     return;
   }
 
-  function snow(canvas, count, pace) {
+  function snow(canvas) {
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0;
+    var h = 0;
     var bits = [];
 
-    var view = { w: 0, h: 0 };
-    function size() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var w = canvas.clientWidth || window.innerWidth;
-      var h = canvas.clientHeight || window.innerHeight;
-      if (w !== view.w || h !== view.h) {
-        view.w = w;
-        view.h = h;
-        canvas.width = Math.max(1, Math.floor(w * dpr));
-        canvas.height = Math.max(1, Math.floor(h * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      return view;
+    function flake(anywhere) {
+      var depth = Math.random();
+      return {
+        x: Math.random() * (w + 80) - 40,
+        y: anywhere ? Math.random() * h : -12 - Math.random() * 40,
+        r: 0.7 + depth * 2.2,
+        speed: 0.28 + depth * 0.85,
+        drift: 0.35 + depth * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + depth * 0.5
+      };
     }
 
-    function seed() {
+    function resize() {
+      w = canvas.clientWidth || window.innerWidth;
+      h = canvas.clientHeight || window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.round(Math.max(50, Math.min(180, (w * h) / 14000)));
       bits = [];
-      for (var i = 0; i < count; i++) {
-        bits.push({
-          x: Math.random(),
-          y: Math.random(),
-          r: 0.7 + Math.random() * 1.5,
-          v: pace * (0.45 + Math.random()),
-          a: 0.22 + Math.random() * 0.4
-        });
-      }
+      for (var i = 0; i < count; i++) bits.push(flake(true));
     }
 
     function frame() {
-      var box = size();
-      ctx.clearRect(0, 0, box.w, box.h);
+      ctx.clearRect(0, 0, w, h);
       for (var i = 0; i < bits.length; i++) {
-        var b = bits[i];
-        b.y += b.v;
-        b.x += Math.sin(b.y * 18) * 0.00035;
-        if (b.y > 1.04) {
-          b.y = -0.04;
-          b.x = Math.random();
+        var d = bits[i];
+        d.y += d.speed;
+        d.x += Math.sin(d.y * 0.02 + d.phase) * d.drift;
+        if (d.y - d.r > h || d.x < -60 || d.x > w + 60) {
+          var next = flake(false);
+          d.x = next.x;
+          d.y = next.y;
+          d.r = next.r;
+          d.speed = next.speed;
+          d.drift = next.drift;
+          d.phase = next.phase;
+          d.alpha = next.alpha;
+        } else {
+          ctx.fillStyle = 'rgba(255,42,46,' + d.alpha + ')';
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(0,214,255,' + b.a + ')';
-        ctx.arc(b.x * box.w, b.y * box.h, b.r, 0, Math.PI * 2);
-        ctx.fill();
       }
       requestAnimationFrame(frame);
     }
 
-    seed();
-    addEventListener('resize', seed);
+    resize();
+    addEventListener('resize', resize);
     requestAnimationFrame(frame);
   }
 
-  snow(document.getElementById('heroDrops'), 150, 0.0018);
+  snow(document.getElementById('heroDrops'));
 
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
